@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type CampoAtivo = "a" | "b";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 export default function Home() {
   const [a, setA] = useState("");
@@ -25,15 +25,14 @@ export default function Home() {
 
   async function operar(operacao: "soma" | "subtracao" | "multiplicacao" | "divisao") {
     try {
-      setLoading(true);
-      // back-end espera int; se vazio, manda 0
+      setLoading(true); 
       const aVal = a === "" ? "0" : a;
       const bVal = b === "" ? "0" : b;
 
       const res = await fetch(`${API_BASE}/${operacao}?a=${aVal}&b=${bVal}`);
-      const text = await res.text();
-      if (!res.ok) throw new Error(text || "Erro na operação.");
-      setResultado(text);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || "Erro na operação.");
+      setResultado(String(data.resultado));
     } catch (e: any) {
       setResultado(e?.message || "Erro na operação.");
       console.error(e);
@@ -52,6 +51,7 @@ export default function Home() {
             type="text"
             value={a}
             onFocus={() => setAtivo("a")}
+            onChange={(e) => setA(e.target.value)}
             readOnly
             placeholder="Número 1"
             className={`w-full p-3 border rounded-xl outline-none ${ativo === "a" ? "border-green-500" : "border-green-300"}`}
@@ -60,6 +60,7 @@ export default function Home() {
             type="text"
             value={b}
             onFocus={() => setAtivo("b")}
+            onChange={(e) => setB(e.target.value)}
             readOnly
             placeholder="Número 2"
             className={`w-full p-3 border rounded-xl outline-none ${ativo === "b" ? "border-green-500" : "border-green-300"}`}
